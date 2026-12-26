@@ -10,9 +10,13 @@ DEFAULT_DB_PATH = BASE_DIR / "lumora.db"
 
 
 def get_db_path() -> str:
-    url = os.getenv("DATABASE_URL", "")
+    url = os.getenv("DATABASE_URL", "").strip()
     if url.startswith("sqlite:///"):
-        return url.replace("sqlite:///", "", 1)
+        raw_path = url.replace("sqlite:///", "", 1)
+        p = Path(raw_path)
+        if not p.is_absolute():
+            return str((BASE_DIR / p).resolve())
+        return str(p)
     return str(DEFAULT_DB_PATH)
 
 

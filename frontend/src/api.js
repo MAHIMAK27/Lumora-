@@ -1,4 +1,6 @@
-const API_BASE = 'https://lumora-kpa1.onrender.com/api';
+const API_BASE = (
+  import.meta.env.VITE_API_BASE_URL || 'https://lumora-kpa1.onrender.com/api'
+).replace(/\/$/, '');
 
 async function parseError(response) {
   try {
