@@ -10,13 +10,14 @@ import {
   AlertCircle,
   Sparkles,
 } from 'lucide-react';
-import { deleteRoadmap, fetchRoadmaps } from '../api.js';
+import { deleteRoadmap, fetchRoadmaps, toggleRoadmapDayComplete } from '../api.js';
 
 export default function RoadmapView({ activeRoadmap, onSelectRoadmap, onNewSkill }) {
   const [roadmaps, setRoadmaps] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deletingId, setDeletingId] = useState(null);
+  const [togglingDay, setTogglingDay] = useState(null);
 
   const loadSaved = async () => {
     setLoading(true);
@@ -56,6 +57,28 @@ export default function RoadmapView({ activeRoadmap, onSelectRoadmap, onNewSkill
       setError(err.message || 'Could not delete roadmap.');
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleToggleDay = async (roadmap, dayObj) => {
+    const key = `${roadmap.id}-${dayObj.day}`;
+    if (togglingDay === key) return;
+    const isCompleted = (roadmap.completed_days || []).includes(dayObj.day);
+    setTogglingDay(key);
+    setError('');
+    try {
+      const updated = await toggleRoadmapDayComplete(
+        roadmap.id,
+        dayObj.day,
+        !isCompleted,
+        dayObj.estimated_minutes
+      );
+      setRoadmaps((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+      onSelectRoadmap(updated);
+    } catch (err) {
+      setError(err.message || 'Could not update roadmap day completion.');
+    } finally {
+      setTogglingDay(null);
     }
   };
 
@@ -192,27 +215,90 @@ export default function RoadmapView({ activeRoadmap, onSelectRoadmap, onNewSkill
                   <p className="mt-2 text-sm text-indigo-100">
                     {activeRoadmap.summary}
                   </p>
+                  <div className="mt-4">
+                    <div className="flex items-center justify-between text-xs font-medium text-indigo-100">
+                      <span>
+                        {(activeRoadmap.completed_days || []).length} of {activeRoadmap.days.length} days completed
+                      </span>
+                      <span>
+                        {activeRoadmap.days.length > 0
+                          ? Math.round(
+                              ((activeRoadmap.completed_days || []).length /
+                                activeRoadmap.days.length) *
+                                100
+                            )
+                          : 0}
+                        %
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/20">
+                      <div
+                        className="h-full rounded-full bg-white transition-all"
+                        style={{
+                          width: `${
+                            activeRoadmap.days.length > 0
+                              ? Math.round(
+                                  ((activeRoadmap.completed_days || []).length /
+                                    activeRoadmap.days.length) *
+                                    100
+                                )
+                              : 0
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div className="space-y-3">
-                  {activeRoadmap.days.map((day) => (
+                  {activeRoadmap.days.map((day) => {
+                    const isDone = (activeRoadmap.completed_days || []).includes(day.day);
+                    const isToggling = togglingDay === `${activeRoadmap.id}-${day.day}`;
+                    return (
                     <div
                       key={`${activeRoadmap.id}-day-${day.day}`}
-                      className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm"
+                      className={`rounded-2xl border bg-white p-5 shadow-sm transition ${
+                        isDone ? 'border-emerald-200 bg-emerald-50/15' : 'border-indigo-100'
+                      }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">
-                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-xs font-bold text-indigo-700">
+                          <span
+                            className={`inline-flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold ${
+                              isDone
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : 'bg-indigo-50 text-indigo-700'
+                            }`}
+                          >
                             D{day.day}
                           </span>
                           <h4 className="text-base font-bold text-slate-900">
                             {day.topic}
                           </h4>
                         </div>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                          <Clock className="h-3 w-3" />
-                          {day.estimated_minutes} min
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                            <Clock className="h-3 w-3" />
+                            {day.estimated_minutes} min
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleDay(activeRoadmap, day)}
+                            disabled={isToggling}
+                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition disabled:opacity-60 ${
+                              isDone
+                                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200/70'
+                                : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
+                            }`}
+                          >
+                            {isToggling ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <CheckCircle2 className="h-3 w-3" />
+                            )}
+                            {isDone ? 'Completed' : 'Mark Complete'}
+                          </button>
+                        </div>
                       </div>
 
                       {day.objectives?.length > 0 && (
@@ -249,7 +335,8 @@ export default function RoadmapView({ activeRoadmap, onSelectRoadmap, onNewSkill
                         </div>
                       )}
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </>
             )}

@@ -24,6 +24,9 @@ import {
 } from '../data/mockData.js';
 import SkillDiscovery from './SkillDiscovery.jsx';
 import RoadmapView from './RoadmapView.jsx';
+import AITutor from './AITutor.jsx';
+import PracticeArena from './PracticeArena.jsx';
+import ProgressDashboard from './ProgressDashboard.jsx';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -157,9 +160,17 @@ export default function DashboardShell({ initialTab = 'dashboard', onBackHome })
               onNewSkill={() => handleSelectTab('skills')}
             />
           )}
+          {activeTab === 'tutor' && <AITutor />}
+          {activeTab === 'practice' && <PracticeArena />}
+          {activeTab === 'progress' && (
+            <ProgressDashboard onNavigate={handleSelectTab} />
+          )}
           {activeTab !== 'dashboard' &&
             activeTab !== 'skills' &&
-            activeTab !== 'roadmap' && (
+            activeTab !== 'roadmap' &&
+            activeTab !== 'tutor' &&
+            activeTab !== 'practice' &&
+            activeTab !== 'progress' && (
               <ModulePlaceholder
                 title={NAV_ITEMS.find((i) => i.id === activeTab)?.label}
               />
