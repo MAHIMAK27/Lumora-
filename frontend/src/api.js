@@ -1,4 +1,4 @@
-const API_BASE = '/api';
+const API_BASE = 'https://lumora-kpa1.onrender.com/api';
 
 async function parseError(response) {
   try {
