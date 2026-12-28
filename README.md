@@ -28,7 +28,9 @@ AI Integration: Sarvam AI
 
 Voice Processing: Sarvam AI Voice API
 
-Deployment: https:/lumora-pearl-theta.vercel.app
+Live Application
+
+https://lumora-pearl-theta.vercel.app
 
 ## Architecture
 
