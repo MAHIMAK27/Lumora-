@@ -4,7 +4,9 @@
 
 Built for the **Sarvam Year-End Hackathon 2026** (Resolution 04 – Learn a New Skill).
 Overview
+Demo Video
 
+https://drive.google.com/file/d/1IgsKTubZZMf_3aFkOYf0t391xrNzorKD/view?usp=drive_link
 An interactive voice-powered learning application built using Sarvam AI. It allows users to explore topics, ask questions, clarify doubts, and interact with the application through natural voice commands.
 
 Features
