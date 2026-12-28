@@ -3,6 +3,32 @@
 > **Learn Smarter. Practice Better. Grow Faster.**
 
 Built for the **Sarvam Year-End Hackathon 2026** (Resolution 04 – Learn a New Skill).
+Overview
+
+An interactive voice-powered learning application built using Sarvam AI. It allows users to explore topics, ask questions, clarify doubts, and interact with the application through natural voice commands.
+
+Features
+
+Voice-based user interaction.
+
+Natural language question answering.
+
+Interactive learning experience.
+
+Sarvam AI voice integration.
+
+User-friendly interface.
+
+Real-time conversational workflow.
+
+Tech Stack
+
+
+AI Integration: Sarvam AI
+
+Voice Processing: Sarvam AI Voice API
+
+Deployment: https:/lumora-pearl-theta.vercel.app
 
 ## Architecture
 
