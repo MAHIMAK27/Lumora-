@@ -54,13 +54,23 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Lumora API", version="0.2.0", lifespan=lifespan)
 
-origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+DEFAULT_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "https://lumora-pearl-theta.vercel.app",
+]
+
+env_origins = [
+    o.strip().rstrip("/")
+    for o in os.getenv("CORS_ORIGINS", "").split(",")
+    if o.strip()
+]
+allowed_origins = list(dict.fromkeys(DEFAULT_ALLOWED_ORIGINS + env_origins))
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in origins],
+    allow_origins=allowed_origins,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
